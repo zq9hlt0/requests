@@ -124,6 +124,17 @@ class TestSuperLen:
             member = tar.extractfile("test.txt")
             assert super_len(member) == 4
 
+    @pytest.mark.parametrize("fmt", ("B", "H", "I"))
+    def test_super_len_with_typed_memoryview(self, fmt):
+        """A typed memoryview's length is its byte size, not element count."""
+        body = memoryview(b"abcdefgh").cast(fmt)
+        assert super_len(body) == body.nbytes
+
+    def test_super_len_with_multidimensional_memoryview(self):
+        """A cast to a multidimensional view keeps the same byte size."""
+        body = memoryview(b"abcdefgh").cast("I", (2, 1))
+        assert super_len(body) == 8
+
     def test_super_len_with__len__(self):
         foo = [1, 2, 3, 4]
         len_foo = super_len(foo)
