@@ -166,7 +166,13 @@ def super_len(o: Any) -> int:
         # of latin-1 (iso-8859-1) like http.client.
         o = o.encode("utf-8")
 
-    if hasattr(o, "__len__"):
+    if isinstance(o, memoryview):
+        # len() on a memoryview counts elements, which differs from the
+        # number of bytes for typed views (e.g. after .cast()). The
+        # Content-Length must be the number of octets.
+        total_length = o.nbytes
+
+    elif hasattr(o, "__len__"):
         total_length = len(o)
 
     elif hasattr(o, "len"):
